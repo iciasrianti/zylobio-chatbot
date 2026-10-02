@@ -46,18 +46,13 @@ if not COHERE_API_KEY:
 # =========================
 # INIT DATABASE
 # =========================
-@st.cache_resource
-def initialize_database():
-    init_db()
-    seed_default_users()
-    return True
-
-initialize_database()
+init_db()
+seed_default_users()
 
 # =========================
 # PAGE CONFIG
 # =========================
-st.set_page_config(page_title="Zylobio Chat", page_icon="#", layout="centered", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Zylobio Chat", page_icon="#", layout="centered", initial_sidebar_state="auto")
 
 # =========================
 # AUTH SESSION & STATE
@@ -357,6 +352,111 @@ def page_login():
             border: 1.5px solid #2563EB !important;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
         }
+
+                /* =========================================
+        RESPONSIVE LOGIN / REGISTER
+        ========================================= */
+
+        @media screen and (max-width: 768px) {
+
+            /*
+            Membuat area utama setinggi layar
+            lalu menempatkan card tepat di tengah
+            antara atas dan bawah.
+            */
+            section[data-testid="stMain"] {
+                min-height: 100dvh !important;
+
+                display: flex !important;
+                flex-direction: column !important;
+
+                justify-content: center !important;
+                align-items: center !important;
+            }
+
+            /* Card Login / Register */
+            .block-container {
+                width: calc(100% - 24px) !important;
+                max-width: 500px !important;
+
+                /* PENTING: hilangkan dorongan dari atas */
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+                margin-left: auto !important;
+                margin-right: auto !important;
+
+                padding: 2rem 1.25rem !important;
+
+                /* Desain asli tetap */
+                border-radius: 20px !important;
+                background-color: #FFFFFF !important;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05) !important;
+                border: 1px solid #EAEAEA !important;
+            }
+
+            /* Judul */
+            .login-brand {
+                font-size: 34px !important;
+            }
+
+            .login-mode {
+                font-size: 17px !important;
+            }
+
+            /* Input */
+            .stTextInput input,
+            .stNumberInput input {
+                min-height: 44px !important;
+                font-size: 16px !important;
+            }
+
+            div[data-baseweb="select"] {
+                min-height: 44px !important;
+            }
+
+            /* Tombol */
+            .stButton > button,
+            .stFormSubmitButton > button {
+                min-height: 44px !important;
+                font-size: 0.95rem !important;
+            }
+
+            label {
+                font-size: 0.9rem !important;
+            }
+        }
+
+
+        /* =========================================
+        SMARTPHONE KECIL
+        ========================================= */
+
+        @media screen and (max-width: 480px) {
+
+            .block-container {
+                width: calc(100% - 20px) !important;
+
+                /* JANGAN pakai margin-top: 2vh lagi */
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+
+                padding: 1.5rem 1rem !important;
+            }
+
+            .login-brand {
+                font-size: 30px !important;
+            }
+
+            .login-mode {
+                font-size: 16px !important;
+            }
+
+            .stButton > button,
+            .stFormSubmitButton > button {
+                min-height: 46px !important;
+            }
+        }
+        }
     </style>
     """, unsafe_allow_html=True)
 
@@ -364,8 +464,8 @@ def page_login():
 
     st.markdown(f"""
     <div style="text-align: center; margin-bottom: 25px;">
-        <p style="color: #2563EB; font-size: 42px; font-weight: 700; margin: 0;">Zylobio Tutor</p>
-        <h1 style="color: #2b2b2b; font-size: 18px; font-weight: 500; margin: 0; margin-top: -5px;">{header_text}</h1>
+        <p class="login-brand" style="color: #2563EB; font-size: 42px; font-weight: 700; margin: 0;">Zylobio Tutor</p>
+        <h1 class="login-mode" style="color: #2b2b2b; font-size: 18px; font-weight: 500; margin: 0; margin-top: -5px;">{header_text}</h1>
     </div>
     """, unsafe_allow_html=True)
 
@@ -464,6 +564,32 @@ def page_teacher():
             margin-left: auto; /* Mendorong bubble ke kanan */
             border-top-right-radius: 2px;
         }
+
+        /* =========================================
+           RESPONSIVE PANEL GURU
+           Hanya mengubah ukuran/layout pada layar kecil.
+           ========================================= */
+        @media screen and (max-width: 768px) {
+            .block-container {
+                max-width: 100% !important;
+                padding-top: 1rem !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
+
+            .bubble {
+                max-width: 92% !important;
+                padding: 0.85rem !important;
+                font-size: 0.9rem !important;
+                line-height: 1.45 !important;
+            }
+
+            [data-testid="stSidebar"] {
+                width: 86vw !important;
+                min-width: 86vw !important;
+                max-width: 86vw !important;
+            }
+        }
     </style>
     """, unsafe_allow_html=True)
 
@@ -534,7 +660,7 @@ def page_student():
         /* === STYLING SIDEBAR BARU === */
         [data-testid="stSidebar"] {{
             background-color: #F4F6F9 !important; 
-            border-right: 1px solid #D1D5DB !important;
+            
         }}
         
         [data-testid="stSidebarUserContent"] {{
@@ -756,16 +882,11 @@ def page_student():
     username = st.session_state.user["username"]
     is_empty_chat = len(st.session_state.chat_history) <= 1
 
-    # Pengaturan posisi input bar secara dinamis
+    # Pengaturan posisi area utama secara dinamis
     if is_empty_chat:
         st.markdown("""
         <style>
             .block-container { padding-top: 25vh !important; }
-            [data-testid="stBottom"] {
-                position: center !important;
-                bottom: 20vh !important;
-                background-color: transparent !important;
-            }
         </style>
         """, unsafe_allow_html=True)
     else:
@@ -783,6 +904,206 @@ def page_student():
             }
         </style>
         """, unsafe_allow_html=True)
+
+    # ==========================================
+    # RESPONSIVE MOBILE
+    # Hanya mengubah ukuran/layout di layar kecil.
+    # Warna, bentuk, dan desain desktop tetap dipertahankan.
+    # ==========================================
+    mobile_padding_top = "10vh" if is_empty_chat else "1rem"
+    mobile_padding_bottom = "2rem" if is_empty_chat else "10rem"
+
+    # Saat halaman awal masih menampilkan shortcut pertanyaan, chat_input
+    # dirender inline melalui st.container (lihat bagian LOGIKA INPUT CHAT).
+    # Setelah percakapan dimulai, input kembali fixed di bagian bawah layar.
+    if is_empty_chat:
+        mobile_bottom_position_css = """
+            .st-key-initial_chat_input_container {
+                width: 100% !important;
+                margin-top: 1rem !important;
+                margin-bottom: 1rem !important;
+                position: relative !important;
+                z-index: 1 !important;
+            }
+
+            .st-key-initial_chat_input_container [data-testid="stChatInput"] {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+        """
+    else:
+        mobile_bottom_position_css = """
+            [data-testid="stBottomBlockContainer"] {
+                position: fixed !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 0 !important;
+                width: 100% !important;
+                z-index: 999 !important;
+            }
+
+            [data-testid="stBottom"] {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                padding: 0.5rem 0.65rem calc(0.5rem + env(safe-area-inset-bottom)) 0.65rem !important;
+                background-color: #FFFFFF !important;
+                transform: none !important;
+                z-index: 999 !important;
+            }
+        """
+
+    st.markdown(f"""
+    <style>
+        /* Tablet dan smartphone */
+        @media screen and (max-width: 768px) {{
+            .block-container {{
+                max-width: 100% !important;
+                padding-top: {mobile_padding_top} !important;
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+                padding-bottom: {mobile_padding_bottom} !important;
+            }}
+
+            /* Sidebar */
+            [data-testid="stSidebar"] {{
+                width: 86vw !important;
+                min-width: 86vw !important;
+                max-width: 86vw !important;
+            }}
+
+            [data-testid="stSidebarUserContent"] {{
+                padding-top: 1.25rem !important;
+                padding-bottom: 95px !important;
+            }}
+
+            .sidebar-profile-container {{
+                left: 12px !important;
+                right: 12px !important;
+                bottom: 8px !important;
+                width: auto !important;
+                padding-top: 12px !important;
+                background-color: #F4F6F9 !important;
+            }}
+
+            /* Header halaman siswa */
+            .main-title {{
+                font-size: 1.85rem !important;
+                line-height: 1.2 !important;
+                margin-bottom: 6px !important;
+                color: #2563EB !important;
+            }}
+
+            .sub-title {{
+                font-size: 0.95rem !important;
+                line-height: 1.4 !important;
+                margin-bottom: 20px !important;
+                padding-left: 0.4rem !important;
+                padding-right: 0.4rem !important;
+            }}
+
+            /* Contoh pertanyaan: 2 kolom desktop menjadi 1 kolom pada HP */
+            div[data-testid="stHorizontalBlock"] {{
+                flex-direction: column !important;
+                gap: 0.65rem !important;
+            }}
+
+            div[data-testid="column"] {{
+                width: 100% !important;
+                min-width: 100% !important;
+                flex: 1 1 100% !important;
+            }}
+
+            div[data-testid="stMainBlockContainer"] button[kind="secondary"] {{
+                width: 100% !important;
+                min-height: 48px !important;
+                padding: 12px 14px !important;
+                font-size: 13px !important;
+                line-height: 1.35 !important;
+                white-space: normal !important;
+                background-color: #FFFFFF !important;
+                border: 1px solid #E5E7EB !important;
+                border-radius: 12px !important;
+                color: #374151 !important;
+            }}
+
+            /* Chat message */
+            div[data-testid="stChatMessage"] {{
+                width: 100% !important;
+                gap: 0.35rem !important;
+            }}
+
+            /* User: desain hitam asli dipertahankan */
+            div[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"])
+            div[data-testid="stChatMessageContent"] {{
+                max-width: 84% !important;
+                margin-left: auto !important;
+                padding: 12px 14px !important;
+                background-color: #252525 !important;
+                border-radius: 20px 20px 4px 20px !important;
+            }}
+
+            /* Assistant: desain abu-abu asli dipertahankan */
+            div[data-testid="stChatMessage"]:not(:has([data-testid="chatAvatarIcon-user"]))
+            div[data-testid="stChatMessageContent"] {{
+                max-width: 92% !important;
+                margin-right: auto !important;
+                padding: 12px 14px !important;
+                background-color: #EAEAEA !important;
+                border-radius: 20px 20px 20px 4px !important;
+            }}
+
+            div[data-testid="stChatMessageContent"] {{
+                font-size: 0.92rem !important;
+                line-height: 1.5 !important;
+                overflow-wrap: anywhere !important;
+                word-break: normal !important;
+            }}
+
+            /* Chat input: posisi berbeda untuk halaman awal vs percakapan */
+            {mobile_bottom_position_css}
+
+            [data-testid="stChatInput"] {{
+                width: 100% !important;
+                border-radius: 100px !important;
+                border: 1.5px solid #252525 !important;
+                background-color: #FFFFFF !important;
+            }}
+
+            [data-testid="stChatInputTextArea"] {{
+                font-size: 16px !important;
+            }}
+        }}
+
+        /* Smartphone kecil */
+        @media screen and (max-width: 480px) {{
+            .block-container {{
+                padding-left: 0.55rem !important;
+                padding-right: 0.55rem !important;
+            }}
+
+            .main-title {{
+                font-size: 1.65rem !important;
+            }}
+
+            .sub-title {{
+                font-size: 0.9rem !important;
+            }}
+
+            div[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"])
+            div[data-testid="stChatMessageContent"] {{
+                max-width: 86% !important;
+            }}
+
+            div[data-testid="stChatMessage"]:not(:has([data-testid="chatAvatarIcon-user"]))
+            div[data-testid="stChatMessageContent"] {{
+                max-width: 94% !important;
+            }}
+        }}
+    </style>
+    """, unsafe_allow_html=True)
 
     # ==========================================
     # SIDEBAR SESUAI DESAIN BARU + IKON PROYEK
@@ -929,7 +1250,22 @@ def page_student():
     # ==========================================
     # LOGIKA INPUT CHAT
     # ==========================================
-    q = st.chat_input("Tanyakan sesuatu tentang Biologi...")
+    # Saat chat masih kosong, chat_input ditempatkan DI DALAM container.
+    # Streamlit akan merendernya secara inline tepat setelah shortcut pertanyaan,
+    # sehingga pada layar mobile input tidak menindih tombol shortcut.
+    # Setelah percakapan dimulai, chat_input kembali dipanggil di level utama
+    # agar tetap menempel di bagian bawah seperti chat biasa.
+    if is_empty_chat:
+        with st.container(key="initial_chat_input_container"):
+            q = st.chat_input(
+                "Tanyakan sesuatu tentang Biologi...",
+                key="initial_chat_input"
+            )
+    else:
+        q = st.chat_input(
+            "Tanyakan sesuatu tentang Biologi...",
+            key="active_chat_input"
+        )
     
     if "example_query" in st.session_state and st.session_state.example_query:
         q = st.session_state.example_query  # Masukkan teks tombol ke variabel 'q'
